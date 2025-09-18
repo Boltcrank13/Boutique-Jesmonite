@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Créations Jesmonite</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        .admin-tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active {
+            background: #3498db;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 0 10px 10px 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .product-form {
+            display: grid;
+            gap: 15px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+        .product-list {
+            margin-top: 20px;
+        }
+        .product-item {
+            display: grid;
+            grid-template-columns: 100px 1fr auto auto;
+            gap: 15px;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+        }
+        .product-image {
+            width: 100px;
+            height: 100px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 0.8rem;
+        }
+        .product-details h4 {
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        .product-details p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .product-price {
+            font-weight: bold;
+            color: #3498db;
+            font-size: 1.1rem;
+        }
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-edit {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .order-list {
+            margin-top: 20px;
+        }
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+        }
+        .order-info strong {
+            color: #2c3e50;
+        }
+        .order-status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .status-pending {
+            background: #f39c12;
+            color: white;
+        }
+        .status-shipped {
+            background: #27ae60;
+            color: white;
+        }
+        .popular-products {
+            display: grid;
+            gap: 15px;
+        }
+        .product-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+        }
+        .product-stat h4 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .product-stat p {
+            margin: 0;
+            color: #3498db;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Administration - Jesmonite Art</h1>
+            <button class="logout-btn" onclick="logout()">Déconnexion</button>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">2,847</div>
+                <div>Visites totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">156</div>
+                <div>Ventes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">8,420€</div>
+                <div>Chiffre d'affaires</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">8</div>
+                <div>Produits actifs</div>
+            </div>
+        </div>
+
+        <!-- Onglets -->
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="showTab('products')">Gestion des produits</button>
+            <button class="tab-btn" onclick="showTab('analytics')">Analytiques</button>
+            <button class="tab-btn" onclick="showTab('orders')">Commandes</button>
+        </div>
+
+        <!-- Gestion des produits -->
+        <div id="products" class="tab-content active">
+            <h2>Ajouter un nouveau produit</h2>
+            <form class="product-form" onsubmit="addProduct(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Nom du produit :</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="price">Prix (€) :</label>
+                        <input type="number" id="price" name="price" step="0.01" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description :</label>
+                    <textarea id="description" name="description" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">Catégorie :</label>
+                        <select id="category" name="category" required>
+                            <option value="vases">Vases</option>
+                            <option value="deco">Décoration</option>
+                            <option value="utilitaires">Utilitaires</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="image">URL de l'image :</label>
+                        <input type="url" id="image" name="image" placeholder="https://...">
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">Ajouter le produit</button>
+            </form>
+
+            <div class="product-list">
+                <h3>Produits existants</h3>
+                <div id="products-list">
+                    <!-- Les produits seront ajoutés ici dynamiquement -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytiques -->
+        <div id="analytics" class="tab-content">
+            <h2>Produits les plus vendus</h2>
+            <div class="popular-products">
+                <div class="product-stat">
+                    <h4>Vase Moderne Blanc</h4>
+                    <p>25 ventes</p>
+                </div>
+                <div class="product-stat">
+                    <h4>Bougeoir Élégant</h4>
+                    <p>18 ventes</p>
+                </div>
+                <div class="product-stat">
+                    <h4>Cendrier Design</h4>
+                    <p>15 ventes</p>
+                </div>
+                <div class="product-stat">
+                    <h4>Sculpture Abstraite</h4>
+                    <p>12 ventes</p>
+                </div>
+                <div class="product-stat">
+                    <h4>Plateau de Service</h4>
+                    <p>10 ventes</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Commandes -->
+        <div id="orders" class="tab-content">
+            <h2>Commandes récentes</h2>
+            <div class="order-list">
+                <div class="order-item">
+                    <div class="order-info">
+                        <strong>Commande #001</strong><br>
+                        <span>Vase Moderne Blanc x2, Bougeoir Élégant x1</span><br>
+                        <small>Client: Marie Dupont - 15/09/2024</small>
+                    </div>
+                    <div class="order-status status-pending">En cours</div>
+                </div>
+                <div class="order-item">
+                    <div class="order-info">
+                        <strong>Commande #002</strong><br>
+                        <span>Bougeoir Élégant x1, Cendrier Design x1</span><br>
+                        <small>Client: Jean Martin - 14/09/2024</small>
+                    </div>
+                    <div class="order-status status-shipped">Expédiée</div>
+                </div>
+                <div class="order-item">
+                    <div class="order-info">
+                        <strong>Commande #003</strong><br>
+                        <span>Sculpture Abstraite x1</span><br>
+                        <small>Client: Sophie Leroy - 13/09/2024</small>
+                    </div>
+                    <div class="order-status status-shipped">Expédiée</div>
+                </div>
+                <div class="order-item">
+                    <div class="order-info">
+                        <strong>Commande #004</strong><br>
+                        <span>Vase Noir Marbré x1, Plateau de Service x1</span><br>
+                        <small>Client: Pierre Moreau - 12/09/2024</small>
+                    </div>
+                    <div class="order-status status-pending">En cours</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Données des produits (simulation)
+        let products = [
+            {
+                id: 1,
+                name: "Vase Moderne Blanc",
+                description: "Vase élégant en jesmonite blanche, parfait pour vos fleurs coupées.",
+                price: 45,
+                category: "vases",
+                image: "vase-moderne-blanc.jpg"
+            },
+            {
+                id: 2,
+                name: "Vase Noir Marbré",
+                description: "Vase sophistiqué avec effet marbré noir et blanc.",
+                price: 52,
+                category: "vases",
+                image: "vase-noir-marbre.jpg"
+            },
+            {
+                id: 3,
+                name: "Bougeoir Élégant",
+                description: "Bougeoir minimaliste pour créer une ambiance chaleureuse.",
+                price: 32,
+                category: "deco",
+                image: "bougeoir-elegant.jpg"
+            },
+            {
+                id: 4,
+                name: "Cendrier Design",
+                description: "Cendrier moderne et fonctionnel pour intérieur et extérieur.",
+                price: 28,
+                category: "utilitaires",
+                image: "cendrier-design.jpg"
+            },
+            {
+                id: 5,
+                name: "Sculpture Abstraite",
+                description: "Pièce d'art unique pour sublimer votre intérieur.",
+                price: 85,
+                category: "deco",
+                image: "sculpture-abstraite.jpg"
+            },
+            {
+                id: 6,
+                name: "Plateau de Service",
+                description: "Plateau élégant pour présenter vos mets et boissons.",
+                price: 38,
+                category: "utilitaires",
+                image: "plateau-service.jpg"
+            },
+            {
+                id: 7,
+                name: "Vase Miniature",
+                description: "Petit vase délicat pour une touche de raffinement.",
+                price: 22,
+                category: "vases",
+                image: "vase-miniature.jpg"
+            },
+            {
+                id: 8,
+                name: "Coffret de Rangement",
+                description: "Coffret élégant pour organiser vos petits objets précieux.",
+                price: 65,
+                category: "deco",
+                image: "coffret-rangement.jpg"
+            }
+        ];
+
+        // Initialiser la page
+        document.addEventListener('DOMContentLoaded', function() {
+            displayProducts();
+        });
+
+        // Afficher les onglets
+        function showTab(tabName) {
+            // Masquer tous les onglets
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Afficher l'onglet sélectionné
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Afficher les produits
+        function displayProducts() {
+            const productsList = document.getElementById('products-list');
+            productsList.innerHTML = '';
+
+            products.forEach(product => {
+                const productDiv = document.createElement('div');
+                productDiv.className = 'product-item';
+                productDiv.innerHTML = `
+                    <div class="product-image">
+                        ${product.image ? `<img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 5px;">` : product.name}
+                    </div>
+                    <div class="product-details">
+                        <h4>${product.name}</h4>
+                        <p>${product.description}</p>
+                        <small>Catégorie: ${product.category}</small>
+                    </div>
+                    <div class="product-price">${product.price}€</div>
+                    <div class="product-actions">
+                        <button class="btn-edit" onclick="editProduct(${product.id})">Modifier</button>
+                        <button class="btn-delete" onclick="deleteProduct(${product.id})">Supprimer</button>
+                    </div>
+                `;
+                productsList.appendChild(productDiv);
+            });
+        }
+
+        // Ajouter un produit
+        function addProduct(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const newProduct = {
+                id: products.length + 1,
+                name: formData.get('name'),
+                description: formData.get('description'),
+                price: parseFloat(formData.get('price')),
+                category: formData.get('category'),
+                image: formData.get('image')
+            };
+
+            products.push(newProduct);
+            displayProducts();
+            
+            // Réinitialiser le formulaire
+            event.target.reset();
+            
+            // Afficher une notification
+            alert('Produit ajouté avec succès !');
+        }
+
+        // Modifier un produit
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                // Remplir le formulaire avec les données du produit
+                document.getElementById('name').value = product.name;
+                document.getElementById('description').value = product.description;
+                document.getElementById('price').value = product.price;
+                document.getElementById('category').value = product.category;
+                document.getElementById('image').value = product.image;
+                
+                // Changer le bouton pour "Modifier"
+                const submitBtn = document.querySelector('.submit-btn');
+                submitBtn.textContent = 'Modifier le produit';
+                submitBtn.onclick = function(e) {
+                    e.preventDefault();
+                    updateProduct(id);
+                };
+            }
+        }
+
+        // Mettre à jour un produit
+        function updateProduct(id) {
+            const form = document.querySelector('.product-form');
+            const formData = new FormData(form);
+            
+            const productIndex = products.findIndex(p => p.id === id);
+            if (productIndex !== -1) {
+                products[productIndex] = {
+                    id: id,
+                    name: formData.get('name'),
+                    description: formData.get('description'),
+                    price: parseFloat(formData.get('price')),
+                    category: formData.get('category'),
+                    image: formData.get('image')
+                };
+                
+                displayProducts();
+                form.reset();
+                
+                // Remettre le bouton "Ajouter"
+                const submitBtn = document.querySelector('.submit-btn');
+                submitBtn.textContent = 'Ajouter le produit';
+                submitBtn.onclick = null;
+                
+                alert('Produit modifié avec succès !');
+            }
+        }
+
+        // Supprimer un produit
+        function deleteProduct(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')) {
+                products = products.filter(p => p.id !== id);
+                displayProducts();
+                alert('Produit supprimé !');
+            }
+        }
+
+        // Déconnexion
+        function logout() {
+            if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>
